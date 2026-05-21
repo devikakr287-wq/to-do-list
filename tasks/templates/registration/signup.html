@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block page_title %}Create Account{% endblock %}
+{% block content %}
+<section class="auth-card panel">
+  <h2>Start organizing</h2>
+  <form method="post" class="app-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn"><i class="fa-solid fa-user-plus"></i>Create account</button>
+  </form>
+  <p class="muted">Already registered? <a href="{% url 'login' %}">Login</a></p>
+</section>
+{% endblock %}

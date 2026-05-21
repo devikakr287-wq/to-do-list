@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Hello, {{ user.username }}{% endblock %}
+{% block content %}
+<section class="hero-panel">
+  <div>
+    <p class="eyebrow">Today at a glance</p>
+    <h2>Plan the week, protect your focus, and remember the people who matter.</h2>
+  </div>
+  <a class="btn" href="{% url 'task_add' %}"><i class="fa-solid fa-plus"></i>Add task</a>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card"><span>Total</span><strong>{{ stats.total }}</strong><i class="fa-solid fa-layer-group"></i></article>
+  <article class="stat-card"><span>Completed</span><strong>{{ stats.completed }}</strong><i class="fa-solid fa-circle-check"></i></article>
+  <article class="stat-card"><span>Pending</span><strong>{{ stats.pending }}</strong><i class="fa-solid fa-hourglass-half"></i></article>
+  <article class="stat-card danger"><span>Overdue</span><strong>{{ stats.overdue }}</strong><i class="fa-solid fa-triangle-exclamation"></i></article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-title">
+      <h3>Upcoming Tasks</h3>
+      <a href="{% url 'task_list' %}">View all</a>
+    </div>
+    <div class="stack">
+      {% for task in upcoming %}
+      <div class="mini-task priority-{{ task.priority }}">
+        <span>{{ task.title }}</span>
+        <small>{{ task.due_date|date:'M d, H:i' }}</small>
+      </div>
+      {% empty %}
+      <p class="empty">No upcoming tasks. A suspiciously peaceful day.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title"><h3>Recent Tasks</h3></div>
+    <div class="stack">
+      {% for task in tasks %}
+      <div class="mini-task {% if task.completed %}completed{% endif %}">
+        <span>{{ task.title }}</span>
+        <small>{{ task.get_priority_display }}</small>
+      </div>
+      {% empty %}
+      <p class="empty">Create your first task to start the flow.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title"><h3>Special Days</h3></div>
+    <div class="stack">
+      {% for item in specials %}
+      <div class="mini-task">
+        <span>{{ item.name }}</span>
+        <small>{{ item.date|date:'M d, Y' }}</small>
+      </div>
+      {% empty %}
+      <p class="empty">Add birthdays and anniversaries in settings.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title"><h3>Favorite People</h3></div>
+    <div class="stack">
+      {% for person in favorites %}
+      <div class="mini-task">
+        <span>{{ person.name }}</span>
+        <small>{% if person.birthday %}Birthday {{ person.birthday|date:'M d' }}{% else %}No birthday yet{% endif %}</small>
+      </div>
+      {% empty %}
+      <p class="empty">Keep important people close here.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

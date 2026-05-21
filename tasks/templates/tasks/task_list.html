@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Tasks{% endblock %}
+{% block page_title %}Tasks{% endblock %}
+{% block content %}
+<section class="toolbar panel">
+  <form class="filters" method="get">
+    <input class="field-control" type="search" name="q" value="{{ query }}" placeholder="Search by title or notes">
+    <select class="field-control" name="status">
+      <option value="all" {% if status == 'all' %}selected{% endif %}>All statuses</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+      <option value="completed" {% if status == 'completed' %}selected{% endif %}>Completed</option>
+      <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>Overdue</option>
+    </select>
+    <select class="field-control" name="priority">
+      <option value="all" {% if priority == 'all' %}selected{% endif %}>All priorities</option>
+      <option value="high" {% if priority == 'high' %}selected{% endif %}>High</option>
+      <option value="med" {% if priority == 'med' %}selected{% endif %}>Medium</option>
+      <option value="low" {% if priority == 'low' %}selected{% endif %}>Low</option>
+    </select>
+    <button class="btn btn-secondary" type="submit"><i class="fa-solid fa-filter"></i>Filter</button>
+  </form>
+  <a class="btn" href="{% url 'task_add' %}"><i class="fa-solid fa-plus"></i>Add task</a>
+</section>
+
+<section class="task-grid">
+  {% for task in tasks %}
+  <article class="task-card priority-{{ task.priority }} {% if task.completed %}completed{% endif %}">
+    <div class="task-head">
+      <form method="post" action="{% url 'task_toggle' task.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="check-btn" type="submit" aria-label="Toggle complete">
+          <i class="fa-solid fa-check"></i>
+        </button>
+      </form>
+      <div>
+        <h3>{{ task.title }}</h3>
+        <span class="badge">{{ task.get_priority_display }}</span>
+        {% if task.is_overdue %}<span class="badge badge-danger">Overdue</span>{% endif %}
+      </div>
+    </div>
+    {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+    <div class="task-meta">
+      <span><i class="fa-regular fa-calendar"></i>{% if task.due_date %}{{ task.due_date|date:'M d, H:i' }}{% else %}No due date{% endif %}</span>
+      <span><i class="fa-regular fa-bell"></i>{% if task.reminder %}{{ task.reminder|date:'M d, H:i' }}{% else %}No reminder{% endif %}</span>
+    </div>
+    <div class="task-actions">
+      <a class="icon-btn" href="{% url 'task_edit' task.pk %}" aria-label="Edit task"><i class="fa-solid fa-pen"></i></a>
+      <a class="icon-btn danger" href="{% url 'task_delete' task.pk %}" aria-label="Delete task"><i class="fa-solid fa-trash"></i></a>
+    </div>
+  </article>
+  {% empty %}
+  <div class="panel empty-state">
+    <i class="fa-regular fa-square-check"></i>
+    <h3>No tasks found</h3>
+    <p>Try a different filter or add a new task.</p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

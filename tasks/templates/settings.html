@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Personal Settings{% endblock %}
+{% block content %}
+<section class="settings-grid">
+  <article class="panel">
+    <div class="panel-title"><h3>Birthdays & Special Days</h3></div>
+    <form method="post" class="app-form compact">
+      {% csrf_token %}
+      {{ special_form.as_p }}
+      <button name="special_add" class="btn" type="submit"><i class="fa-solid fa-cake-candles"></i>Add day</button>
+    </form>
+    <div class="stack">
+      {% for item in specials %}
+      <div class="mini-task"><span>{{ item.name }}</span><small>{{ item.date|date:'M d, Y' }}</small></div>
+      {% empty %}
+      <p class="empty">No special days yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title"><h3>Favorite People</h3></div>
+    <form method="post" class="app-form compact">
+      {% csrf_token %}
+      {{ fav_form.as_p }}
+      <button name="fav_add" class="btn" type="submit"><i class="fa-solid fa-heart"></i>Add person</button>
+    </form>
+    <div class="stack">
+      {% for person in favorites %}
+      <div class="mini-task"><span>{{ person.name }}</span><small>{% if person.birthday %}{{ person.birthday|date:'M d' }}{% else %}Birthday not set{% endif %}</small></div>
+      {% empty %}
+      <p class="empty">No favorite people yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-title"><h3>Hobbies & Interests</h3></div>
+    <form method="post" class="app-form compact">
+      {% csrf_token %}
+      {{ hobby_form.as_p }}
+      <button name="hobby_add" class="btn" type="submit"><i class="fa-solid fa-star"></i>Add hobby</button>
+    </form>
+    <div class="stack">
+      {% for hobby in hobbies %}
+      <div class="mini-task"><span>{{ hobby.name }}</span><small>{{ hobby.details|default:'Personal interest'|truncatechars:45 }}</small></div>
+      {% empty %}
+      <p class="empty">No hobbies yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
